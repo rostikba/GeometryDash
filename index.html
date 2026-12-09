@@ -138,6 +138,111 @@
         z-index: 20;
     }
 
+    #editorOverlay {
+        top: 50%;
+        width: 100%;
+        height: 100%;
+        max-width: 100%;
+        max-height: 100%;
+        padding: 8px 10px;
+        border-radius: 14px;
+        background: rgba(8, 11, 22, 0.96);
+        display: none;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+    }
+
+    .gd-top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        flex-wrap: wrap;
+        z-index: 5;
+    }
+
+    .gd-scroll-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 1;
+        min-width: 140px;
+    }
+
+    .gd-grid-viewport {
+        position: relative;
+        flex: 1;
+        width: 100%;
+        margin: 6px 0;
+        border-radius: 10px;
+        border: 1px solid rgba(124, 140, 255, 0.35);
+        overflow: hidden;
+        background: #070a14;
+        touch-action: none;
+    }
+
+    #editorCanvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        background: #070a14;
+    }
+
+    .gd-bottom-dock {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        background: rgba(18, 24, 46, 0.96);
+        border: 1px solid rgba(124, 140, 255, 0.35);
+        border-radius: 12px;
+        padding: 6px 8px;
+        flex-wrap: wrap;
+    }
+
+    .gd-palette {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        overflow-x: auto;
+    }
+
+    .gd-tool {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-width: 58px;
+        height: 46px;
+        padding: 3px 6px;
+        border-radius: 9px;
+        border: 1px solid rgba(124, 140, 255, 0.25);
+        background: #12182e;
+        color: #dce4ff;
+        font-size: 10px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.12s;
+    }
+
+    .gd-tool.active {
+        border-color: #38f2af;
+        background: rgba(56, 242, 175, 0.16);
+        color: #38f2af;
+        transform: translateY(-2px);
+    }
+
+    .gd-tool-icon {
+        width: 24px;
+        height: 14px;
+        margin-bottom: 3px;
+        border-radius: 3px;
+    }
+
     h1, h2 {
         margin: 0 0 6px 0;
         font-size: 20px;
@@ -256,16 +361,6 @@
         color: #7f8bb3;
     }
 
-    .editor-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        margin: 8px 0;
-        font-size: 12px;
-        text-align: left;
-    }
-
     select, input[type="range"] {
         accent-color: #7c8cff;
     }
@@ -275,55 +370,24 @@
         color: #fff;
         border: 1px solid rgba(124, 140, 255, 0.4);
         border-radius: 8px;
-        padding: 6px 10px;
-        font-size: 12px;
-    }
-
-    .plat-list {
-        max-height: 92px;
-        overflow-y: auto;
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 10px;
-        padding: 6px 10px;
-        margin-top: 8px;
+        padding: 5px 8px;
         font-size: 11px;
-        text-align: left;
-    }
-
-    .plat-item {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 3px 0;
-        border-bottom: 1px solid rgba(255,255,255,0.05);
-    }
-
-    .plat-item:last-child { border-bottom: none; }
-
-    .mini-del {
-        background: #ff5e7e;
-        color: #fff;
-        border: none;
-        border-radius: 6px;
-        padding: 2px 7px;
-        font-size: 11px;
-        cursor: pointer;
     }
 
     textarea#exportBox {
         width: 100%;
-        height: 76px;
-        margin-top: 8px;
+        height: 54px;
+        margin-top: 4px;
         background: #070912;
         color: #38f2af;
         border: 1px solid rgba(124, 140, 255, 0.35);
-        border-radius: 10px;
-        padding: 8px;
-        font-size: 11px;
+        border-radius: 8px;
+        padding: 6px;
+        font-size: 10px;
         font-family: monospace;
         user-select: text;
         -webkit-user-select: text;
+        display: none;
     }
 </style>
 </head>
@@ -393,47 +457,56 @@
         </div>
     </div>
 
-    <!-- Временный конструктор уровней -->
-    <div class="overlay" id="editorOverlay" style="display:none;">
-        <h2>Добавить уровень</h2>
-        <p class="subtitle">Выбери сложность, добавь платформы и скопируй код, чтобы встроить уровень навсегда.</p>
-
-        <div class="editor-row">
-            <span>Сложность:</span>
+    <!-- Временный конструктор уровней в стиле Geometry Dash -->
+    <div class="overlay" id="editorOverlay">
+        <div class="gd-top-bar">
             <select id="diffSelect" onchange="updateEditorPreview()">
-                <option value="easy">Лёгкая (скорость 300)</option>
-                <option value="medium" selected>Средняя (скорость 365)</option>
-                <option value="hard">Сложная (скорость 430)</option>
+                <option value="easy">Лёгкая (300)</option>
+                <option value="medium" selected>Средняя (365)</option>
+                <option value="hard">Сложная (430)</option>
             </select>
+
+            <div class="gd-scroll-row">
+                <span style="font-size:11px;color:#9aa5c8;">X:<b id="camXLabel">0</b></span>
+                <input type="range" id="camScroll" min="0" max="4400" step="40" value="0" style="flex:1;" oninput="setEditorCam(this.value)">
+            </div>
+
+            <button class="btn btn-success" style="padding:5px 10px;font-size:11px;" onclick="testCustomLevel()">Играть</button>
+            <button class="btn btn-primary" style="padding:5px 10px;font-size:11px;" onclick="copyLevelCode()">Код</button>
+            <button class="btn btn-secondary" style="padding:5px 10px;font-size:11px;" onclick="closeEditor()">Меню</button>
         </div>
 
-        <div class="editor-row">
-            <span>Позиция X: <b id="xVal">700</b></span>
-            <input type="range" id="platX" min="350" max="4200" step="20" value="700" oninput="document.getElementById('xVal').textContent=this.value">
+        <div class="gd-grid-viewport">
+            <canvas id="editorCanvas" width="900" height="240"></canvas>
         </div>
 
-        <div class="editor-row">
-            <span>Высота Y: <b id="yVal">220</b></span>
-            <input type="range" id="platY" min="150" max="275" step="5" value="220" oninput="document.getElementById('yVal').textContent=this.value">
-        </div>
+        <textarea id="exportBox" readonly placeholder="Код уровня появится здесь..."></textarea>
 
-        <div class="editor-row">
-            <span>Движение лифта:</span>
-            <select id="platMove">
-                <option value="0">Неподвижная</option>
-                <option value="35">Лифт ±35px</option>
-            </select>
+        <div class="gd-bottom-dock">
+            <div class="gd-palette">
+                <button class="gd-tool active" id="tool-platform" onclick="selectEditorTool('platform')">
+                    <div class="gd-tool-icon" style="background:#1c2544;border:1.5px solid #38d6ff;"></div>
+                    <span>Платформа</span>
+                </button>
+                <button class="gd-tool" id="tool-lift" onclick="selectEditorTool('lift')">
+                    <div class="gd-tool-icon" style="background:#1c2544;border:1.5px dashed #38f2af;"></div>
+                    <span>Лифт</span>
+                </button>
+                <button class="gd-tool" id="tool-spring" onclick="selectEditorTool('spring')">
+                    <div class="gd-tool-icon" style="background:#ffbe3b;height:8px;margin-top:6px;"></div>
+                    <span>Пружина</span>
+                </button>
+                <button class="gd-tool" id="tool-spike" onclick="selectEditorTool('spike')">
+                    <div class="gd-tool-icon" style="background:transparent;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:14px solid #ff5e7e;border-radius:0;"></div>
+                    <span>Шип</span>
+                </button>
+                <button class="gd-tool" id="tool-erase" onclick="selectEditorTool('erase')">
+                    <div class="gd-tool-icon" style="background:#ff5e7e;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;">×</div>
+                    <span>Удалить</span>
+                </button>
+            </div>
+            <span style="font-size:10px;color:#8f9bc2;">Нажми и тяни по сетке</span>
         </div>
-
-        <div class="btn-row">
-            <button class="btn btn-success" onclick="addEditorPlatform()">+ Платформа</button>
-            <button class="btn btn-primary" onclick="testCustomLevel()">Играть</button>
-            <button class="btn btn-secondary" onclick="copyLevelCode()">Код уровня</button>
-            <button class="btn btn-secondary" onclick="closeEditor()">Назад</button>
-        </div>
-
-        <div class="plat-list" id="platList">Платформ пока нет — добавь первую.</div>
-        <textarea id="exportBox" readonly placeholder="Нажми «Код уровня», чтобы получить код и отправить сюда..."></textarea>
     </div>
 
     <!-- Пауза -->
@@ -480,6 +553,9 @@
 <script>
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
+
+const edCanvas = document.getElementById("editorCanvas");
+const edCtx = edCanvas.getContext("2d");
 
 const menuOverlay = document.getElementById("menuOverlay");
 const editorOverlay = document.getElementById("editorOverlay");
@@ -653,26 +729,52 @@ function refreshRecordsUI() {
     }
 }
 refreshRecordsUI();
-// --- ДАННЫЕ ПОЛЬЗОВАТЕЛЬСКОГО УРОВНЯ (ВРЕМЕННЫЙ РЕДАКТОР) ---
+// --- GD-РЕДАКТОР УРОВНЕЙ (ПЕРЕТАСКИВАНИЕ И УСТАНОВКА ПО СЕТКЕ) ---
+const GRID_STEP = 36;
+const ED_GROUND_Y = 200;
+
 let customLevelData = {
     difficulty: "medium",
     speed: 365,
     routeLength: 4800,
-    platforms: []
+    platforms: [],
+    springs: [],
+    spikes: []
 };
+
+let edTool = "platform";
+let edCamX = 0;
+let isDraggingObj = false;
+let dragWorldX = 120;
+let dragWorldY = ED_GROUND_Y - GRID_STEP;
 
 function openEditor() {
     menuOverlay.style.display = "none";
-    editorOverlay.style.display = "block";
-    renderPlatList();
+    editorOverlay.style.display = "flex";
+    updateEditorPreview();
+    drawEditor();
 }
 
 function closeEditor() {
     editorOverlay.style.display = "none";
     menuOverlay.style.display = "block";
-    if (customLevelData.platforms.length > 0) {
+    if (customLevelData.platforms.length || customLevelData.springs.length || customLevelData.spikes.length) {
         document.getElementById("customRouteBtn").style.display = "flex";
     }
+}
+
+function selectEditorTool(tool) {
+    edTool = tool;
+    document.querySelectorAll(".gd-tool").forEach(el => el.classList.remove("active"));
+    const activeEl = document.getElementById("tool-" + tool);
+    if (activeEl) activeEl.classList.add("active");
+    drawEditor();
+}
+
+function setEditorCam(val) {
+    edCamX = Number(val);
+    document.getElementById("camXLabel").textContent = edCamX;
+    drawEditor();
 }
 
 function updateEditorPreview() {
@@ -688,49 +790,193 @@ function updateEditorPreview() {
         customLevelData.speed = 430;
         customLevelData.routeLength = 5600;
     }
+    drawEditor();
 }
 
-function addEditorPlatform() {
-    updateEditorPreview();
-    const x = Number(document.getElementById("platX").value);
-    const y = Number(document.getElementById("platY").value);
-    const moveY = Number(document.getElementById("platMove").value);
-    customLevelData.platforms.push({
-        x,
-        y,
-        w: 130,
-        h: 18,
-        moveY,
-        baseY: y,
-        phase: customLevelData.platforms.length * 0.7
-    });
-    customLevelData.platforms.sort((a, b) => a.x - b.x);
-    renderPlatList();
+function screenToGrid(clientX, clientY) {
+    const rect = edCanvas.getBoundingClientRect();
+    const sx = ((clientX - rect.left) / rect.width) * edCanvas.width;
+    const sy = ((clientY - rect.top) / rect.height) * edCanvas.height;
+    const wx = edCamX + sx;
+    const gx = Math.max(120, Math.round(wx / GRID_STEP) * GRID_STEP);
+    const gy = Math.min(ED_GROUND_Y, Math.max(GRID_STEP, Math.round(sy / GRID_STEP) * GRID_STEP));
+    return { gx, gy };
 }
 
-function removeEditorPlatform(idx) {
-    customLevelData.platforms.splice(idx, 1);
-    renderPlatList();
-}
+function placeOrEraseAt(gx, gy) {
+    const gameY = Math.round(GROUND_Y - (ED_GROUND_Y - gy) * 1.15);
 
-function renderPlatList() {
-    const box = document.getElementById("platList");
-    if (!customLevelData.platforms.length) {
-        box.textContent = "Платформ пока нет — добавь первую.";
+    if (edTool === "erase") {
+        customLevelData.platforms = customLevelData.platforms.filter(
+            p => !(Math.abs(p.x - gx) < 55 && Math.abs(p.baseY - gameY) < 28)
+        );
+        customLevelData.springs = customLevelData.springs.filter(
+            sp => !(Math.abs(sp.x - gx) < 35 && Math.abs(sp.y - gameY) < 28)
+        );
+        customLevelData.spikes = customLevelData.spikes.filter(
+            s => !(Math.abs(s.x - gx) < 30 && Math.abs(s.y - gameY) < 30)
+        );
         return;
     }
-    box.innerHTML = customLevelData.platforms.map((p, i) =>
-        `<div class="plat-item">
-            <span>#${i + 1}: X=${p.x}, Y=${p.y}${p.moveY ? " (лифт)" : ""}</span>
-            <button class="mini-del" onclick="removeEditorPlatform(${i})">×</button>
-        </div>`
-    ).join("");
+
+    if (edTool === "platform" || edTool === "lift") {
+        const exists = customLevelData.platforms.some(
+            p => Math.abs(p.x - gx) < 40 && Math.abs(p.baseY - gameY) < 16
+        );
+        if (!exists) {
+            customLevelData.platforms.push({
+                x: gx,
+                y: gameY,
+                w: 110,
+                h: 18,
+                moveY: edTool === "lift" ? 36 : 0,
+                baseY: gameY,
+                phase: customLevelData.platforms.length * 0.7
+            });
+        }
+    } else if (edTool === "spring") {
+        const exists = customLevelData.springs.some(
+            sp => Math.abs(sp.x - gx) < 28 && Math.abs(sp.y - gameY) < 20
+        );
+        if (!exists) {
+            customLevelData.springs.push({
+                x: gx,
+                y: gameY,
+                w: 30,
+                h: 10
+            });
+        }
+    } else if (edTool === "spike") {
+        const exists = customLevelData.spikes.some(
+            s => Math.abs(s.x - gx) < 26 && Math.abs(s.y - gameY) < 24
+        );
+        if (!exists) {
+            customLevelData.spikes.push({
+                x: gx,
+                y: gameY,
+                w: 28,
+                h: 28
+            });
+        }
+    }
+}
+
+edCanvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    const { gx, gy } = screenToGrid(e.clientX, e.clientY);
+    dragWorldX = gx;
+    dragWorldY = gy;
+    isDraggingObj = true;
+    placeOrEraseAt(gx, gy);
+    drawEditor();
+});
+
+edCanvas.addEventListener("pointermove", (e) => {
+    if (!isDraggingObj) return;
+    e.preventDefault();
+    const { gx, gy } = screenToGrid(e.clientX, e.clientY);
+    dragWorldX = gx;
+    dragWorldY = gy;
+    placeOrEraseAt(gx, gy);
+    drawEditor();
+});
+
+window.addEventListener("pointerup", () => {
+    isDraggingObj = false;
+});
+
+function drawEditor() {
+    edCtx.fillStyle = "#070a14";
+    edCtx.fillRect(0, 0, edCanvas.width, edCanvas.height);
+
+    edCtx.strokeStyle = "rgba(124, 140, 255, 0.12)";
+    edCtx.lineWidth = 1;
+    const startGridX = Math.floor(edCamX / GRID_STEP) * GRID_STEP;
+    for (let wx = startGridX; wx < edCamX + edCanvas.width + GRID_STEP; wx += GRID_STEP) {
+        const sx = wx - edCamX;
+        edCtx.beginPath();
+        edCtx.moveTo(sx, 0);
+        edCtx.lineTo(sx, ED_GROUND_Y);
+        edCtx.stroke();
+    }
+    for (let gy = GRID_STEP; gy <= ED_GROUND_Y; gy += GRID_STEP) {
+        edCtx.beginPath();
+        edCtx.moveTo(0, gy);
+        edCtx.lineTo(edCanvas.width, gy);
+        edCtx.stroke();
+    }
+
+    edCtx.fillStyle = "#10162b";
+    edCtx.fillRect(0, ED_GROUND_Y, edCanvas.width, edCanvas.height - ED_GROUND_Y);
+    edCtx.strokeStyle = "#7c8cff";
+    edCtx.lineWidth = 2;
+    edCtx.beginPath();
+    edCtx.moveTo(0, ED_GROUND_Y);
+    edCtx.lineTo(edCanvas.width, ED_GROUND_Y);
+    edCtx.stroke();
+
+    customLevelData.platforms.forEach(p => {
+        const sx = p.x - edCamX;
+        const sy = ED_GROUND_Y - (GROUND_Y - p.baseY) / 1.15;
+        edCtx.fillStyle = "#1c2544";
+        edCtx.fillRect(sx, sy, 84, 14);
+        edCtx.strokeStyle = p.moveY ? "#38f2af" : "#38d6ff";
+        edCtx.lineWidth = 2;
+        edCtx.strokeRect(sx, sy, 84, 14);
+    });
+
+    customLevelData.springs.forEach(sp => {
+        const sx = sp.x - edCamX;
+        const sy = ED_GROUND_Y - (GROUND_Y - sp.y) / 1.15;
+        edCtx.fillStyle = "#ffbe3b";
+        edCtx.fillRect(sx, sy - 8, 24, 8);
+    });
+
+    customLevelData.spikes.forEach(s => {
+        const sx = s.x - edCamX;
+        const sy = ED_GROUND_Y - (GROUND_Y - s.y) / 1.15;
+        edCtx.fillStyle = "#ff5e7e";
+        edCtx.beginPath();
+        edCtx.moveTo(sx, sy);
+        edCtx.lineTo(sx + 12, sy - 22);
+        edCtx.lineTo(sx + 24, sy);
+        edCtx.closePath();
+        edCtx.fill();
+    });
+
+    const ghostSx = dragWorldX - edCamX;
+    const ghostSy = dragWorldY;
+    edCtx.save();
+    edCtx.globalAlpha = 0.65;
+    if (edTool === "platform" || edTool === "lift") {
+        edCtx.fillStyle = "#1c2544";
+        edCtx.fillRect(ghostSx, ghostSy, 84, 14);
+        edCtx.strokeStyle = edTool === "lift" ? "#38f2af" : "#38d6ff";
+        edCtx.strokeRect(ghostSx, ghostSy, 84, 14);
+    } else if (edTool === "spring") {
+        edCtx.fillStyle = "#ffbe3b";
+        edCtx.fillRect(ghostSx, ghostSy - 8, 24, 8);
+    } else if (edTool === "spike") {
+        edCtx.fillStyle = "#ff5e7e";
+        edCtx.beginPath();
+        edCtx.moveTo(ghostSx, ghostSy);
+        edCtx.lineTo(ghostSx + 12, ghostSy - 22);
+        edCtx.lineTo(ghostSx + 24, ghostSy);
+        edCtx.closePath();
+        edCtx.fill();
+    } else if (edTool === "erase") {
+        edCtx.strokeStyle = "#ff5e7e";
+        edCtx.lineWidth = 2;
+        edCtx.strokeRect(ghostSx - 12, ghostSy - 12, 24, 24);
+    }
+    edCtx.restore();
 }
 
 function copyLevelCode() {
     updateEditorPreview();
     const code = JSON.stringify(customLevelData);
     const area = document.getElementById("exportBox");
+    area.style.display = "block";
     area.value = code;
     if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(code).catch(() => {});
@@ -742,6 +988,58 @@ function testCustomLevel() {
     editorOverlay.style.display = "none";
     document.getElementById("customRouteBtn").style.display = "flex";
     startRoute("custom");
+}
+// --- ФИЗИКА ПРЫЖКА ---
+const GROUND_Y = 305;
+const GRAVITY = 2350;
+const JUMP_VEL = -710;
+const AIR_HOP_VEL = -610;
+const SPRING_VEL = -940;
+const CUT_JUMP_FACTOR = 0.52;
+const COYOTE_MAX = 0.095;
+const BUFFER_MAX = 0.12;
+
+let currentRoute = "sector1";
+let speed = 320;
+let routeLength = 4600;
+let distance = 0;
+let state = "menu";
+let lastFrame = 0;
+let startTs = 0;
+let elapsedPaused = 0;
+let pauseStartTs = 0;
+let attemptsByRoute = { sector1: 0, sector2: 0, sector3: 0, custom: 0 };
+let jumpsCount = 0;
+let botColor = "#38f2af";
+
+let jumpHeld = false;
+let jumpBufferTimer = 0;
+let coyoteTimer = 0;
+
+const bot = {
+    x: 130,
+    y: GROUND_Y - 32,
+    w: 32,
+    h: 32,
+    vy: 0,
+    grounded: false,
+    airHopsLeft: 1,
+    rot: 0
+};
+
+let platforms = [];
+let spikes = [];
+let springs = [];
+let sparks = [];
+let stars = [];
+
+for (let i = 0; i < 45; i++) {
+    stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * (GROUND_Y - 20),
+        r: Math.random() * 1.8 + 0.6,
+        spd: Math.random() * 45 + 20
+    });
 }
 
 function buildRoute(routeId) {
@@ -809,12 +1107,8 @@ function buildRoute(routeId) {
         speed = customLevelData.speed;
         routeLength = customLevelData.routeLength;
         platforms = customLevelData.platforms.map(p => ({ ...p, y: p.baseY }));
-        spikes = [
-            { x: 520, y: GROUND_Y, w: 28, h: 28 },
-            { x: 1500, y: GROUND_Y, w: 28, h: 28 },
-            { x: 2650, y: GROUND_Y, w: 28, h: 28 }
-        ];
-        springs = [];
+        springs = customLevelData.springs.map(sp => ({ ...sp }));
+        spikes = customLevelData.spikes.map(s => ({ ...s }));
     } else {
         speed = 420;
         routeLength = 6200;
@@ -854,58 +1148,6 @@ function buildRoute(routeId) {
             { x: 4360, y: 170, w: 30, h: 10 }
         ];
     }
-}
-// --- ФИЗИКА ПРЫЖКА ---
-const GROUND_Y = 305;
-const GRAVITY = 2350;
-const JUMP_VEL = -710;
-const AIR_HOP_VEL = -610;
-const SPRING_VEL = -940;
-const CUT_JUMP_FACTOR = 0.52;
-const COYOTE_MAX = 0.095;
-const BUFFER_MAX = 0.12;
-
-let currentRoute = "sector1";
-let speed = 320;
-let routeLength = 4600;
-let distance = 0;
-let state = "menu";
-let lastFrame = 0;
-let startTs = 0;
-let elapsedPaused = 0;
-let pauseStartTs = 0;
-let attemptsByRoute = { sector1: 0, sector2: 0, sector3: 0, custom: 0 };
-let jumpsCount = 0;
-let botColor = "#38f2af";
-
-let jumpHeld = false;
-let jumpBufferTimer = 0;
-let coyoteTimer = 0;
-
-const bot = {
-    x: 130,
-    y: GROUND_Y - 32,
-    w: 32,
-    h: 32,
-    vy: 0,
-    grounded: false,
-    airHopsLeft: 1,
-    rot: 0
-};
-
-let platforms = [];
-let spikes = [];
-let springs = [];
-let sparks = [];
-let stars = [];
-
-for (let i = 0; i < 45; i++) {
-    stars.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * (GROUND_Y - 20),
-        r: Math.random() * 1.8 + 0.6,
-        spd: Math.random() * 45 + 20
-    });
 }
 
 function addSparks(x, y, color, count) {
@@ -1159,7 +1401,7 @@ function frame(now) {
     springs.forEach(sp => {
         sp.x -= speed * dt;
         const host = platforms.find(p => Math.abs((p.x + p.w / 2) - (sp.x + sp.w / 2)) < p.w / 2);
-        const sy = host ? host.y - sp.h : GROUND_Y - sp.h;
+        const sy = host ? host.y - sp.h : sp.y;
 
         if (sp.x + sp.w > -40 && sp.x < canvas.width + 40) {
             ctx.fillStyle = "#ffbe3b";
