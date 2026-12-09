@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Cyber Dash: Precision Hop</title>
 <style>
     * {
@@ -11,49 +11,71 @@
         -webkit-user-select: none;
     }
 
-    body {
+    html, body {
         margin: 0;
+        padding: 0;
+        width: 100vw;
+        height: 100dvh;
         background: #05060c;
         display: flex;
         justify-content: center;
         align-items: center;
-        min-height: 100vh;
         font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
         color: #f4f7ff;
         overflow: hidden;
+        overscroll-behavior: none;
     }
 
+    /* Контейнер подстраивается под экран и при вертикальном положении телефона делает принудительный поворот на 90° */
     #app {
         position: relative;
-        width: 900px;
-        max-width: 96vw;
+        width: min(920px, 96vw);
+        max-height: 96dvh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    @media (orientation: portrait) and (max-width: 900px) {
+        #app {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 92dvh;
+            height: 94vw;
+            max-width: none;
+            max-height: none;
+            transform: translate(-50%, -50%) rotate(90deg);
+            transform-origin: center center;
+        }
     }
 
     #hud {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 10px;
-        gap: 12px;
-        flex-wrap: wrap;
+        margin-bottom: 8px;
+        gap: 10px;
+        flex-shrink: 0;
     }
 
     .hud-group {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 6px;
     }
 
     .pill {
-        background: rgba(20, 25, 45, 0.9);
+        background: rgba(20, 25, 45, 0.92);
         border: 1px solid rgba(120, 140, 255, 0.28);
-        padding: 6px 12px;
+        padding: 5px 10px;
         border-radius: 10px;
-        font-size: 13px;
+        font-size: 12px;
         font-weight: 600;
         cursor: pointer;
         color: #eef2ff;
         transition: 0.15s;
+        white-space: nowrap;
     }
 
     .pill:hover {
@@ -63,8 +85,8 @@
 
     #progressWrap {
         flex: 1;
-        min-width: 180px;
-        height: 12px;
+        min-width: 110px;
+        height: 11px;
         background: #121626;
         border-radius: 999px;
         overflow: hidden;
@@ -80,9 +102,9 @@
     }
 
     #progressLabel {
-        font-size: 13px;
+        font-size: 12px;
         font-weight: 700;
-        min-width: 44px;
+        min-width: 40px;
         text-align: right;
         color: #38f2af;
     }
@@ -90,6 +112,9 @@
     canvas {
         display: block;
         width: 100%;
+        flex: 1;
+        min-height: 0;
+        max-height: calc(100% - 44px);
         border-radius: 14px;
         border: 2px solid rgba(124, 140, 255, 0.45);
         background: #090c18;
@@ -102,38 +127,39 @@
         top: 52%;
         left: 50%;
         transform: translate(-50%, -50%);
-        width: 390px;
-        max-width: 92%;
+        width: min(390px, 88%);
+        max-height: 88%;
+        overflow-y: auto;
         background: rgba(12, 16, 30, 0.96);
         border: 1px solid rgba(124, 140, 255, 0.45);
         border-radius: 18px;
-        padding: 24px;
+        padding: 18px 20px;
         text-align: center;
         box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
         z-index: 20;
     }
 
     h1, h2 {
-        margin: 0 0 8px 0;
-        font-size: 22px;
+        margin: 0 0 6px 0;
+        font-size: 20px;
         letter-spacing: 0.5px;
     }
 
     .subtitle {
-        margin: 0 0 18px 0;
-        font-size: 13px;
+        margin: 0 0 12px 0;
+        font-size: 12px;
         color: #9aa5c8;
-        line-height: 1.45;
+        line-height: 1.38;
     }
 
     .route-btn {
         width: 100%;
-        padding: 13px 16px;
-        margin-bottom: 10px;
+        padding: 10px 14px;
+        margin-bottom: 8px;
         border-radius: 12px;
         border: none;
         font-weight: 700;
-        font-size: 15px;
+        font-size: 14px;
         cursor: pointer;
         display: flex;
         justify-content: space-between;
@@ -142,7 +168,7 @@
     }
 
     .route-btn:hover {
-        transform: translateY(-2px);
+        transform: translateY(-1px);
         filter: brightness(1.08);
     }
 
@@ -153,14 +179,14 @@
     .score-tag {
         background: rgba(0, 0, 0, 0.22);
         color: #fff;
-        padding: 3px 8px;
+        padding: 2px 8px;
         border-radius: 8px;
         font-size: 12px;
     }
 
     .custom-box {
-        margin-top: 14px;
-        padding-top: 14px;
+        margin-top: 10px;
+        padding-top: 10px;
         border-top: 1px solid rgba(255, 255, 255, 0.1);
         display: none;
     }
@@ -169,12 +195,12 @@
         display: flex;
         justify-content: center;
         gap: 10px;
-        margin: 10px 0 14px 0;
+        margin: 8px 0 6px 0;
     }
 
     .swatch {
-        width: 28px;
-        height: 28px;
+        width: 26px;
+        height: 26px;
         border-radius: 8px;
         border: 2px solid rgba(255, 255, 255, 0.8);
         cursor: pointer;
@@ -185,18 +211,19 @@
 
     .btn-row {
         display: flex;
-        gap: 10px;
+        gap: 8px;
         justify-content: center;
-        margin-top: 16px;
+        margin-top: 10px;
+        flex-wrap: wrap;
     }
 
     .btn {
-        padding: 10px 18px;
+        padding: 9px 15px;
         border-radius: 10px;
         border: none;
         font-weight: 700;
         cursor: pointer;
-        font-size: 14px;
+        font-size: 13px;
         transition: 0.15s;
     }
 
@@ -208,23 +235,23 @@
     .stats-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 10px;
-        margin: 14px 0;
+        gap: 8px;
+        margin: 10px 0;
     }
 
     .stat-card {
         background: rgba(255, 255, 255, 0.04);
         border: 1px solid rgba(255, 255, 255, 0.08);
         border-radius: 10px;
-        padding: 10px;
+        padding: 8px;
     }
 
-    .stat-label { font-size: 11px; color: #8f9bc2; text-transform: uppercase; }
-    .stat-val { font-size: 17px; font-weight: 700; margin-top: 3px; color: #38f2af; }
+    .stat-label { font-size: 10px; color: #8f9bc2; text-transform: uppercase; }
+    .stat-val { font-size: 16px; font-weight: 700; margin-top: 2px; color: #38f2af; }
 
     .controls-hint {
-        margin-top: 14px;
-        font-size: 12px;
+        margin-top: 10px;
+        font-size: 11px;
         color: #7f8bb3;
     }
 </style>
@@ -274,7 +301,7 @@
         </div>
 
         <div class="custom-box" id="skinBox">
-            <div style="font-size:13px; color:#aab4d6;" id="pickColorText">Выбери цвет:</div>
+            <div style="font-size:12px; color:#aab4d6;" id="pickColorText">Выбери цвет:</div>
             <div class="swatches">
                 <div class="swatch" style="background:#38f2af" onclick="pickColor('#38f2af')"></div>
                 <div class="swatch" style="background:#7c8cff" onclick="pickColor('#7c8cff')"></div>
@@ -488,8 +515,11 @@ audioBtn.addEventListener("click", () => {
     audioBtn.textContent = soundOn ? "🔊" : "🔇";
 });
 
-// --- РЕКОРДЫ ---
-let records = JSON.parse(localStorage.getItem("hop_records_v1")) || {
+// --- РЕКОРДЫ БЕЗ СОХРАНЕНИЯ ПРИ ПЕРЕЗАХОДЕ ---
+// Очищаем возможный старый ключ и храним проценты только в памяти текущей сессии
+try { localStorage.removeItem("hop_records_v1"); } catch (e) {}
+
+let records = {
     sector1: 0,
     sector2: 0,
     sector3: 0
@@ -501,8 +531,7 @@ function refreshRecordsUI() {
     document.getElementById("best-sector3").textContent = records.sector3 + "%";
 }
 refreshRecordsUI();
-
-// --- НОВАЯ ФИЗИКА ПРЫЖКА ---
+// --- ФИЗИКА ПРЫЖКА ---
 const GROUND_Y = 305;
 const GRAVITY = 2350;
 const JUMP_VEL = -710;
@@ -710,7 +739,7 @@ function executeAirHop() {
     beep(420, 780, 0.12, "sine", 0.09);
     addSparks(bot.x + bot.w / 2, bot.y + bot.h / 2, "#ffbe3b", 11);
 }
-  function startRoute(routeId) {
+function startRoute(routeId) {
     currentRoute = routeId;
     attemptsByRoute[routeId]++;
     buildRoute(routeId);
@@ -781,7 +810,6 @@ function finishRun(cleared) {
 
     if (pct > records[currentRoute]) {
         records[currentRoute] = pct;
-        localStorage.setItem("hop_records_v1", JSON.stringify(records));
         refreshRecordsUI();
     }
 
