@@ -26,7 +26,6 @@
         overscroll-behavior: none;
     }
 
-    /* Контейнер подстраивается под экран и при вертикальном положении телефона делает принудительный поворот на 90° */
     #app {
         position: relative;
         width: min(920px, 96vw);
@@ -127,10 +126,10 @@
         top: 52%;
         left: 50%;
         transform: translate(-50%, -50%);
-        width: min(390px, 88%);
+        width: min(410px, 90%);
         max-height: 88%;
         overflow-y: auto;
-        background: rgba(12, 16, 30, 0.96);
+        background: rgba(12, 16, 30, 0.97);
         border: 1px solid rgba(124, 140, 255, 0.45);
         border-radius: 18px;
         padding: 18px 20px;
@@ -175,6 +174,7 @@
     .route-1 { background: linear-gradient(90deg, #38f2af, #25c2e8); color: #061018; }
     .route-2 { background: linear-gradient(90deg, #ffbe3b, #ff7b47); color: #160c04; }
     .route-3 { background: linear-gradient(90deg, #ff5e7e, #b84dff); color: #ffffff; }
+    .route-custom { background: linear-gradient(90deg, #38d6ff, #7c8cff); color: #071024; }
 
     .score-tag {
         background: rgba(0, 0, 0, 0.22);
@@ -218,7 +218,7 @@
     }
 
     .btn {
-        padding: 9px 15px;
+        padding: 9px 14px;
         border-radius: 10px;
         border: none;
         font-weight: 700;
@@ -231,6 +231,7 @@
     .btn-primary:hover { background: #93a1ff; }
     .btn-secondary { background: #242b47; color: #dce3ff; }
     .btn-secondary:hover { background: #2f385c; }
+    .btn-success { background: #38f2af; color: #051118; }
 
     .stats-grid {
         display: grid;
@@ -253,6 +254,76 @@
         margin-top: 10px;
         font-size: 11px;
         color: #7f8bb3;
+    }
+
+    .editor-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin: 8px 0;
+        font-size: 12px;
+        text-align: left;
+    }
+
+    select, input[type="range"] {
+        accent-color: #7c8cff;
+    }
+
+    select {
+        background: #1b223b;
+        color: #fff;
+        border: 1px solid rgba(124, 140, 255, 0.4);
+        border-radius: 8px;
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+
+    .plat-list {
+        max-height: 92px;
+        overflow-y: auto;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        padding: 6px 10px;
+        margin-top: 8px;
+        font-size: 11px;
+        text-align: left;
+    }
+
+    .plat-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 3px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .plat-item:last-child { border-bottom: none; }
+
+    .mini-del {
+        background: #ff5e7e;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        padding: 2px 7px;
+        font-size: 11px;
+        cursor: pointer;
+    }
+
+    textarea#exportBox {
+        width: 100%;
+        height: 76px;
+        margin-top: 8px;
+        background: #070912;
+        color: #38f2af;
+        border: 1px solid rgba(124, 140, 255, 0.35);
+        border-radius: 10px;
+        padding: 8px;
+        font-size: 11px;
+        font-family: monospace;
+        user-select: text;
+        -webkit-user-select: text;
     }
 </style>
 </head>
@@ -296,8 +367,14 @@
             <span class="score-tag" id="best-sector3">0%</span>
         </button>
 
+        <button class="route-btn route-custom" id="customRouteBtn" style="display:none;" onclick="startRoute('custom')">
+            <span>Мой уровень (редактор)</span>
+            <span class="score-tag" id="best-custom">0%</span>
+        </button>
+
         <div class="btn-row">
             <button class="btn btn-secondary" onclick="toggleSkinBox()" id="skinBtn">Цвет бота</button>
+            <button class="btn btn-primary" onclick="openEditor()">+ Добавить уровень</button>
         </div>
 
         <div class="custom-box" id="skinBox">
@@ -314,6 +391,49 @@
         <div class="controls-hint" id="hintText">
             Прыжок: Пробел / W / Стрелка вверх / Клик / Тап · Пауза: Esc · Рестарт: R
         </div>
+    </div>
+
+    <!-- Временный конструктор уровней -->
+    <div class="overlay" id="editorOverlay" style="display:none;">
+        <h2>Добавить уровень</h2>
+        <p class="subtitle">Выбери сложность, добавь платформы и скопируй код, чтобы встроить уровень навсегда.</p>
+
+        <div class="editor-row">
+            <span>Сложность:</span>
+            <select id="diffSelect" onchange="updateEditorPreview()">
+                <option value="easy">Лёгкая (скорость 300)</option>
+                <option value="medium" selected>Средняя (скорость 365)</option>
+                <option value="hard">Сложная (скорость 430)</option>
+            </select>
+        </div>
+
+        <div class="editor-row">
+            <span>Позиция X: <b id="xVal">700</b></span>
+            <input type="range" id="platX" min="350" max="4200" step="20" value="700" oninput="document.getElementById('xVal').textContent=this.value">
+        </div>
+
+        <div class="editor-row">
+            <span>Высота Y: <b id="yVal">220</b></span>
+            <input type="range" id="platY" min="150" max="275" step="5" value="220" oninput="document.getElementById('yVal').textContent=this.value">
+        </div>
+
+        <div class="editor-row">
+            <span>Движение лифта:</span>
+            <select id="platMove">
+                <option value="0">Неподвижная</option>
+                <option value="35">Лифт ±35px</option>
+            </select>
+        </div>
+
+        <div class="btn-row">
+            <button class="btn btn-success" onclick="addEditorPlatform()">+ Платформа</button>
+            <button class="btn btn-primary" onclick="testCustomLevel()">Играть</button>
+            <button class="btn btn-secondary" onclick="copyLevelCode()">Код уровня</button>
+            <button class="btn btn-secondary" onclick="closeEditor()">Назад</button>
+        </div>
+
+        <div class="plat-list" id="platList">Платформ пока нет — добавь первую.</div>
+        <textarea id="exportBox" readonly placeholder="Нажми «Код уровня», чтобы получить код и отправить сюда..."></textarea>
     </div>
 
     <!-- Пауза -->
@@ -362,6 +482,7 @@ const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
 const menuOverlay = document.getElementById("menuOverlay");
+const editorOverlay = document.getElementById("editorOverlay");
 const pauseOverlay = document.getElementById("pauseOverlay");
 const endOverlay = document.getElementById("endOverlay");
 const skinBox = document.getElementById("skinBox");
@@ -515,73 +636,112 @@ audioBtn.addEventListener("click", () => {
     audioBtn.textContent = soundOn ? "🔊" : "🔇";
 });
 
-// --- РЕКОРДЫ БЕЗ СОХРАНЕНИЯ ПРИ ПЕРЕЗАХОДЕ ---
-// Очищаем возможный старый ключ и храним проценты только в памяти текущей сессии
-try { localStorage.removeItem("hop_records_v1"); } catch (e) {}
-
-let records = {
+// --- РЕКОРДЫ С СОХРАНЕНИЕМ ---
+let records = JSON.parse(localStorage.getItem("hop_records_v1")) || {
     sector1: 0,
     sector2: 0,
-    sector3: 0
+    sector3: 0,
+    custom: 0
 };
 
 function refreshRecordsUI() {
-    document.getElementById("best-sector1").textContent = records.sector1 + "%";
-    document.getElementById("best-sector2").textContent = records.sector2 + "%";
-    document.getElementById("best-sector3").textContent = records.sector3 + "%";
+    document.getElementById("best-sector1").textContent = (records.sector1 || 0) + "%";
+    document.getElementById("best-sector2").textContent = (records.sector2 || 0) + "%";
+    document.getElementById("best-sector3").textContent = (records.sector3 || 0) + "%";
+    if (document.getElementById("best-custom")) {
+        document.getElementById("best-custom").textContent = (records.custom || 0) + "%";
+    }
 }
 refreshRecordsUI();
-// --- ФИЗИКА ПРЫЖКА ---
-const GROUND_Y = 305;
-const GRAVITY = 2350;
-const JUMP_VEL = -710;
-const AIR_HOP_VEL = -610;
-const SPRING_VEL = -940;
-const CUT_JUMP_FACTOR = 0.52;
-const COYOTE_MAX = 0.095;
-const BUFFER_MAX = 0.12;
-
-let currentRoute = "sector1";
-let speed = 320;
-let routeLength = 4600;
-let distance = 0;
-let state = "menu";
-let lastFrame = 0;
-let startTs = 0;
-let elapsedPaused = 0;
-let pauseStartTs = 0;
-let attemptsByRoute = { sector1: 0, sector2: 0, sector3: 0 };
-let jumpsCount = 0;
-let botColor = "#38f2af";
-
-let jumpHeld = false;
-let jumpBufferTimer = 0;
-let coyoteTimer = 0;
-
-const bot = {
-    x: 130,
-    y: GROUND_Y - 32,
-    w: 32,
-    h: 32,
-    vy: 0,
-    grounded: false,
-    airHopsLeft: 1,
-    rot: 0
+// --- ДАННЫЕ ПОЛЬЗОВАТЕЛЬСКОГО УРОВНЯ (ВРЕМЕННЫЙ РЕДАКТОР) ---
+let customLevelData = {
+    difficulty: "medium",
+    speed: 365,
+    routeLength: 4800,
+    platforms: []
 };
 
-let platforms = [];
-let spikes = [];
-let springs = [];
-let sparks = [];
-let stars = [];
+function openEditor() {
+    menuOverlay.style.display = "none";
+    editorOverlay.style.display = "block";
+    renderPlatList();
+}
 
-for (let i = 0; i < 45; i++) {
-    stars.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * (GROUND_Y - 20),
-        r: Math.random() * 1.8 + 0.6,
-        spd: Math.random() * 45 + 20
+function closeEditor() {
+    editorOverlay.style.display = "none";
+    menuOverlay.style.display = "block";
+    if (customLevelData.platforms.length > 0) {
+        document.getElementById("customRouteBtn").style.display = "flex";
+    }
+}
+
+function updateEditorPreview() {
+    const diff = document.getElementById("diffSelect").value;
+    customLevelData.difficulty = diff;
+    if (diff === "easy") {
+        customLevelData.speed = 300;
+        customLevelData.routeLength = 4200;
+    } else if (diff === "medium") {
+        customLevelData.speed = 365;
+        customLevelData.routeLength = 4800;
+    } else {
+        customLevelData.speed = 430;
+        customLevelData.routeLength = 5600;
+    }
+}
+
+function addEditorPlatform() {
+    updateEditorPreview();
+    const x = Number(document.getElementById("platX").value);
+    const y = Number(document.getElementById("platY").value);
+    const moveY = Number(document.getElementById("platMove").value);
+    customLevelData.platforms.push({
+        x,
+        y,
+        w: 130,
+        h: 18,
+        moveY,
+        baseY: y,
+        phase: customLevelData.platforms.length * 0.7
     });
+    customLevelData.platforms.sort((a, b) => a.x - b.x);
+    renderPlatList();
+}
+
+function removeEditorPlatform(idx) {
+    customLevelData.platforms.splice(idx, 1);
+    renderPlatList();
+}
+
+function renderPlatList() {
+    const box = document.getElementById("platList");
+    if (!customLevelData.platforms.length) {
+        box.textContent = "Платформ пока нет — добавь первую.";
+        return;
+    }
+    box.innerHTML = customLevelData.platforms.map((p, i) =>
+        `<div class="plat-item">
+            <span>#${i + 1}: X=${p.x}, Y=${p.y}${p.moveY ? " (лифт)" : ""}</span>
+            <button class="mini-del" onclick="removeEditorPlatform(${i})">×</button>
+        </div>`
+    ).join("");
+}
+
+function copyLevelCode() {
+    updateEditorPreview();
+    const code = JSON.stringify(customLevelData);
+    const area = document.getElementById("exportBox");
+    area.value = code;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).catch(() => {});
+    }
+}
+
+function testCustomLevel() {
+    updateEditorPreview();
+    editorOverlay.style.display = "none";
+    document.getElementById("customRouteBtn").style.display = "flex";
+    startRoute("custom");
 }
 
 function buildRoute(routeId) {
@@ -645,6 +805,16 @@ function buildRoute(routeId) {
             { x: 2190, y: 190, w: 30, h: 10 },
             { x: 3368, y: 185, w: 30, h: 10 }
         ];
+    } else if (routeId === "custom") {
+        speed = customLevelData.speed;
+        routeLength = customLevelData.routeLength;
+        platforms = customLevelData.platforms.map(p => ({ ...p, y: p.baseY }));
+        spikes = [
+            { x: 520, y: GROUND_Y, w: 28, h: 28 },
+            { x: 1500, y: GROUND_Y, w: 28, h: 28 },
+            { x: 2650, y: GROUND_Y, w: 28, h: 28 }
+        ];
+        springs = [];
     } else {
         speed = 420;
         routeLength = 6200;
@@ -684,6 +854,58 @@ function buildRoute(routeId) {
             { x: 4360, y: 170, w: 30, h: 10 }
         ];
     }
+}
+// --- ФИЗИКА ПРЫЖКА ---
+const GROUND_Y = 305;
+const GRAVITY = 2350;
+const JUMP_VEL = -710;
+const AIR_HOP_VEL = -610;
+const SPRING_VEL = -940;
+const CUT_JUMP_FACTOR = 0.52;
+const COYOTE_MAX = 0.095;
+const BUFFER_MAX = 0.12;
+
+let currentRoute = "sector1";
+let speed = 320;
+let routeLength = 4600;
+let distance = 0;
+let state = "menu";
+let lastFrame = 0;
+let startTs = 0;
+let elapsedPaused = 0;
+let pauseStartTs = 0;
+let attemptsByRoute = { sector1: 0, sector2: 0, sector3: 0, custom: 0 };
+let jumpsCount = 0;
+let botColor = "#38f2af";
+
+let jumpHeld = false;
+let jumpBufferTimer = 0;
+let coyoteTimer = 0;
+
+const bot = {
+    x: 130,
+    y: GROUND_Y - 32,
+    w: 32,
+    h: 32,
+    vy: 0,
+    grounded: false,
+    airHopsLeft: 1,
+    rot: 0
+};
+
+let platforms = [];
+let spikes = [];
+let springs = [];
+let sparks = [];
+let stars = [];
+
+for (let i = 0; i < 45; i++) {
+    stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * (GROUND_Y - 20),
+        r: Math.random() * 1.8 + 0.6,
+        spd: Math.random() * 45 + 20
+    });
 }
 
 function addSparks(x, y, color, count) {
@@ -739,9 +961,10 @@ function executeAirHop() {
     beep(420, 780, 0.12, "sine", 0.09);
     addSparks(bot.x + bot.w / 2, bot.y + bot.h / 2, "#ffbe3b", 11);
 }
+
 function startRoute(routeId) {
     currentRoute = routeId;
-    attemptsByRoute[routeId]++;
+    attemptsByRoute[routeId] = (attemptsByRoute[routeId] || 0) + 1;
     buildRoute(routeId);
 
     distance = 0;
@@ -762,6 +985,7 @@ function startRoute(routeId) {
     progressLabel.textContent = "0%";
 
     menuOverlay.style.display = "none";
+    editorOverlay.style.display = "none";
     pauseOverlay.style.display = "none";
     endOverlay.style.display = "none";
     pauseBtn.style.display = "inline-block";
@@ -792,6 +1016,7 @@ function resumeGame() {
 function goMenu() {
     state = "menu";
     pauseBtn.style.display = "none";
+    editorOverlay.style.display = "none";
     pauseOverlay.style.display = "none";
     endOverlay.style.display = "none";
     menuOverlay.style.display = "block";
@@ -808,8 +1033,9 @@ function finishRun(cleared) {
     progressBar.style.width = pct + "%";
     progressLabel.textContent = pct + "%";
 
-    if (pct > records[currentRoute]) {
+    if (pct > (records[currentRoute] || 0)) {
         records[currentRoute] = pct;
+        localStorage.setItem("hop_records_v1", JSON.stringify(records));
         refreshRecordsUI();
     }
 
@@ -845,7 +1071,6 @@ function toggleSkinBox() {
 function pickColor(hex) {
     botColor = hex;
 }
-
 function frame(now) {
     if (state !== "playing") return;
     const dt = Math.min((now - lastFrame) / 1000, 0.05);
