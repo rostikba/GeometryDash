@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cyber Dash: Precision Hop</title>
+<style>
+    * {
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-user-select: none;
+    }
+
+    body {
+        margin: 0;
+        background: #05060c;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+        color: #f4f7ff;
+        overflow: hidden;
+    }
+
+    #app {
+        position: relative;
+        width: 900px;
+        max-width: 96vw;
+    }
+
+    #hud {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .hud-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .pill {
+        background: rgba(20, 25, 45, 0.9);
+        border: 1px solid rgba(120, 140, 255, 0.28);
+        padding: 6px 12px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        color: #eef2ff;
+        transition: 0.15s;
+    }
+
+    .pill:hover {
+        border-color: #7c8cff;
+        background: rgba(35, 42, 72, 0.95);
+    }
+
+    #progressWrap {
+        flex: 1;
+        min-width: 180px;
+        height: 12px;
+        background: #121626;
+        border-radius: 999px;
+        overflow: hidden;
+        border: 1px solid rgba(120, 140, 255, 0.25);
+        position: relative;
+    }
+
+    #progressBar {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #ff5e7e, #ffbe3b, #38f2af);
+        transition: width 0.08s linear;
+    }
+
+    #progressLabel {
+        font-size: 13px;
+        font-weight: 700;
+        min-width: 44px;
+        text-align: right;
+        color: #38f2af;
+    }
+
+    canvas {
+        display: block;
+        width: 100%;
+        border-radius: 14px;
+        border: 2px solid rgba(124, 140, 255, 0.45);
+        background: #090c18;
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
+        touch-action: none;
+    }
+
+    .overlay {
+        position: absolute;
+        top: 52%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 390px;
+        max-width: 92%;
+        background: rgba(12, 16, 30, 0.96);
+        border: 1px solid rgba(124, 140, 255, 0.45);
+        border-radius: 18px;
+        padding: 24px;
+        text-align: center;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+        z-index: 20;
+    }
+
+    h1, h2 {
+        margin: 0 0 8px 0;
+        font-size: 22px;
+        letter-spacing: 0.5px;
+    }
+
+    .subtitle {
+        margin: 0 0 18px 0;
+        font-size: 13px;
+        color: #9aa5c8;
+        line-height: 1.45;
+    }
+
+    .route-btn {
+        width: 100%;
+        padding: 13px 16px;
+        margin-bottom: 10px;
+        border-radius: 12px;
+        border: none;
+        font-weight: 700;
+        font-size: 15px;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: 0.15s;
+    }
+
+    .route-btn:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.08);
+    }
+
+    .route-1 { background: linear-gradient(90deg, #38f2af, #25c2e8); color: #061018; }
+    .route-2 { background: linear-gradient(90deg, #ffbe3b, #ff7b47); color: #160c04; }
+    .route-3 { background: linear-gradient(90deg, #ff5e7e, #b84dff); color: #ffffff; }
+
+    .score-tag {
+        background: rgba(0, 0, 0, 0.22);
+        color: #fff;
+        padding: 3px 8px;
+        border-radius: 8px;
+        font-size: 12px;
+    }
+
+    .custom-box {
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        display: none;
+    }
+
+    .swatches {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin: 10px 0 14px 0;
+    }
+
+    .swatch {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        border: 2px solid rgba(255, 255, 255, 0.8);
+        cursor: pointer;
+        transition: 0.15s;
+    }
+
+    .swatch:hover { transform: scale(1.12); }
+
+    .btn-row {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin-top: 16px;
+    }
+
+    .btn {
+        padding: 10px 18px;
+        border-radius: 10px;
+        border: none;
+        font-weight: 700;
+        cursor: pointer;
+        font-size: 14px;
+        transition: 0.15s;
+    }
+
+    .btn-primary { background: #7c8cff; color: #fff; }
+    .btn-primary:hover { background: #93a1ff; }
+    .btn-secondary { background: #242b47; color: #dce3ff; }
+    .btn-secondary:hover { background: #2f385c; }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin: 14px 0;
+    }
+
+    .stat-card {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        padding: 10px;
+    }
+
+    .stat-label { font-size: 11px; color: #8f9bc2; text-transform: uppercase; }
+    .stat-val { font-size: 17px; font-weight: 700; margin-top: 3px; color: #38f2af; }
+
+    .controls-hint {
+        margin-top: 14px;
+        font-size: 12px;
+        color: #7f8bb3;
+    }
+</style>
+</head>
+<body>
+
+<div id="app">
+    <div id="hud">
+        <div class="hud-group">
+            <button class="pill" id="langBtn">🇷🇺 RU</button>
+            <button class="pill" id="audioBtn">🔊</button>
+            <button class="pill" id="pauseBtn" style="display:none;">⏸</button>
+        </div>
+
+        <div id="progressWrap">
+            <div id="progressBar"></div>
+        </div>
+        <div id="progressLabel">0%</div>
+    </div>
+
+    <canvas id="gameCanvas" width="900" height="360"></canvas>
+
+    <!-- Главное меню -->
+    <div class="overlay" id="menuOverlay">
+        <h1 id="titleText">PRECISION HOP</h1>
+        <p class="subtitle" id="subtitleText">
+            Точный прыжок по нажатию + 1 воздушный рывок. Короткое нажатие — ниже, удержание — выше.
+        </p>
+
+        <button class="route-btn route-1" onclick="startRoute('sector1')">
+            <span id="r1Label">Сектор 01 · Разминка</span>
+            <span class="score-tag" id="best-sector1">0%</span>
+        </button>
+
+        <button class="route-btn route-2" onclick="startRoute('sector2')">
+            <span id="r2Label">Сектор 02 · Лифты и пружины</span>
+            <span class="score-tag" id="best-sector2">0%</span>
+        </button>
+
+        <button class="route-btn route-3" onclick="startRoute('sector3')">
+            <span id="r3Label">Сектор 03 · Овердрайв</span>
+            <span class="score-tag" id="best-sector3">0%</span>
+        </button>
+
+        <div class="btn-row">
+            <button class="btn btn-secondary" onclick="toggleSkinBox()" id="skinBtn">Цвет бота</button>
+        </div>
+
+        <div class="custom-box" id="skinBox">
+            <div style="font-size:13px; color:#aab4d6;" id="pickColorText">Выбери цвет:</div>
+            <div class="swatches">
+                <div class="swatch" style="background:#38f2af" onclick="pickColor('#38f2af')"></div>
+                <div class="swatch" style="background:#7c8cff" onclick="pickColor('#7c8cff')"></div>
+                <div class="swatch" style="background:#ffbe3b" onclick="pickColor('#ffbe3b')"></div>
+                <div class="swatch" style="background:#ff5e7e" onclick="pickColor('#ff5e7e')"></div>
+                <div class="swatch" style="background:#38d6ff" onclick="pickColor('#38d6ff')"></div>
+            </div>
+        </div>
+
+        <div class="controls-hint" id="hintText">
+            Прыжок: Пробел / W / Стрелка вверх / Клик / Тап · Пауза: Esc · Рестарт: R
+        </div>
+    </div>
+
+    <!-- Пауза -->
+    <div class="overlay" id="pauseOverlay" style="display:none;">
+        <h2 id="pauseTitle">ПАУЗА</h2>
+        <p class="subtitle" id="pauseDesc">Трасса поставлена на паузу</p>
+        <div class="btn-row">
+            <button class="btn btn-primary" onclick="resumeGame()" id="resumeBtn">Продолжить</button>
+            <button class="btn btn-secondary" onclick="startRoute(currentRoute)" id="pauseRestartBtn">Заново</button>
+            <button class="btn btn-secondary" onclick="goMenu()" id="pauseMenuBtn">Меню</button>
+        </div>
+    </div>
+
+    <!-- Итоги -->
+    <div class="overlay" id="endOverlay" style="display:none;">
+        <h2 id="endTitle">СБОЙ</h2>
+        <p class="subtitle" id="endSub">Попробуй ещё раз</p>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label" id="lblProgress">Дистанция</div>
+                <div class="stat-val" id="valProgress">0%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label" id="lblJumps">Прыжки</div>
+                <div class="stat-val" id="valJumps">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label" id="lblTime">Время</div>
+                <div class="stat-val" id="valTime">0.0s</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label" id="lblAttempts">Попытка</div>
+                <div class="stat-val" id="valAttempts">#1</div>
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button class="btn btn-primary" onclick="startRoute(currentRoute)" id="retryBtn">Ещё раз (R)</button>
+            <button class="btn btn-secondary" onclick="goMenu()" id="endMenuBtn">Меню</button>
+        </div>
+    </div>
+</div>
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+const menuOverlay = document.getElementById("menuOverlay");
+const pauseOverlay = document.getElementById("pauseOverlay");
+const endOverlay = document.getElementById("endOverlay");
+const skinBox = document.getElementById("skinBox");
+
+const progressBar = document.getElementById("progressBar");
+const progressLabel = document.getElementById("progressLabel");
+const pauseBtn = document.getElementById("pauseBtn");
+const audioBtn = document.getElementById("audioBtn");
+const langBtn = document.getElementById("langBtn");
+
+// --- ЯЗЫКИ ---
+const langs = ["ru", "uk", "en"];
+let langIdx = 0;
+
+const i18n = {
+    ru: {
+        btn: "🇷🇺 RU",
+        title: "PRECISION HOP",
+        sub: "Точный прыжок по нажатию + 1 воздушный рывок. Короткое нажатие — ниже, удержание — выше.",
+        r1: "Сектор 01 · Разминка",
+        r2: "Сектор 02 · Лифты и пружины",
+        r3: "Сектор 03 · Овердрайв",
+        skin: "Цвет бота",
+        pickColor: "Выбери цвет:",
+        hint: "Прыжок: Пробел / W / Стрелка вверх / Клик / Тап · Пауза: Esc · Рестарт: R",
+        pauseTitle: "ПАУЗА",
+        pauseDesc: "Трасса поставлена на паузу",
+        resume: "Продолжить",
+        restart: "Заново",
+        menu: "Меню",
+        winTitle: "СЕКТОР ПРОЙДЕН!",
+        winSub: "Чистое прохождение без единого сбоя.",
+        failTitle: "СИГНАЛ ПОТЕРЯН",
+        failSub: "Рассчитай тайминг прыжка и воздушного рывка.",
+        lblProg: "Дистанция",
+        lblJumps: "Прыжки",
+        lblTime: "Время",
+        lblAtt: "Попытка",
+        retry: "Ещё раз (R)"
+    },
+    uk: {
+        btn: "🇺🇦 UK",
+        title: "PRECISION HOP",
+        sub: "Точний стрибок за натисканням + 1 повітряний ривок. Коротке натискання — нижче, утримання — вище.",
+        r1: "Сектор 01 · Розминка",
+        r2: "Сектор 02 · Ліфти та пружини",
+        r3: "Сектор 03 · Овердрайв",
+        skin: "Колір бота",
+        pickColor: "Обери колір:",
+        hint: "Стрибок: Пробіл / W / Стрілка вгору / Клік / Тап · Пауза: Esc · Рестарт: R",
+        pauseTitle: "ПАУЗА",
+        pauseDesc: "Трасу поставлено на паузу",
+        resume: "Продовжити",
+        restart: "Спочатку",
+        menu: "Меню",
+        winTitle: "СЕКТОР ПРОЙДЕНО!",
+        winSub: "Чисте проходження без жодного збою.",
+        failTitle: "СИГНАЛ ВТРАЧЕНО",
+        failSub: "Розрахуй таймінг стрибка та повітряного ривка.",
+        lblProg: "Дистанція",
+        lblJumps: "Стрибки",
+        lblTime: "Час",
+        lblAtt: "Спроба",
+        retry: "Ще раз (R)"
+    },
+    en: {
+        btn: "🇬🇧 EN",
+        title: "PRECISION HOP",
+        sub: "Tap-based precision jump + 1 mid-air hop. Tap short for low arcs, hold for higher arcs.",
+        r1: "Sector 01 · Warmup",
+        r2: "Sector 02 · Lifts & Springs",
+        r3: "Sector 03 · Overdrive",
+        skin: "Bot Color",
+        pickColor: "Choose color:",
+        hint: "Jump: Space / W / Up / Click / Tap · Pause: Esc · Restart: R",
+        pauseTitle: "PAUSED",
+        pauseDesc: "Run is currently paused",
+        resume: "Resume",
+        restart: "Restart",
+        menu: "Menu",
+        winTitle: "SECTOR CLEARED!",
+        winSub: "Clean run from start to finish.",
+        failTitle: "RUN INTERRUPTED",
+        failSub: "Time your ground hop and mid-air hop carefully.",
+        lblProg: "Progress",
+        lblJumps: "Jumps",
+        lblTime: "Time",
+        lblAtt: "Attempt",
+        retry: "Retry (R)"
+    }
+};
+
+function applyLang() {
+    const t = i18n[langs[langIdx]];
+    langBtn.textContent = t.btn;
+    document.getElementById("titleText").textContent = t.title;
+    document.getElementById("subtitleText").textContent = t.sub;
+    document.getElementById("r1Label").textContent = t.r1;
+    document.getElementById("r2Label").textContent = t.r2;
+    document.getElementById("r3Label").textContent = t.r3;
+    document.getElementById("skinBtn").textContent = t.skin;
+    document.getElementById("pickColorText").textContent = t.pickColor;
+    document.getElementById("hintText").textContent = t.hint;
+    document.getElementById("pauseTitle").textContent = t.pauseTitle;
+    document.getElementById("pauseDesc").textContent = t.pauseDesc;
+    document.getElementById("resumeBtn").textContent = t.resume;
+    document.getElementById("pauseRestartBtn").textContent = t.restart;
+    document.getElementById("pauseMenuBtn").textContent = t.menu;
+    document.getElementById("lblProgress").textContent = t.lblProg;
+    document.getElementById("lblJumps").textContent = t.lblJumps;
+    document.getElementById("lblTime").textContent = t.lblTime;
+    document.getElementById("lblAttempts").textContent = t.lblAtt;
+    document.getElementById("retryBtn").textContent = t.retry;
+    document.getElementById("endMenuBtn").textContent = t.menu;
+}
+
+langBtn.addEventListener("click", () => {
+    langIdx = (langIdx + 1) % langs.length;
+    applyLang();
+});
+applyLang();
+
+// --- ЗВУК ---
+let soundOn = true;
+let audioCtx = null;
+
+function beep(freqStart, freqEnd, duration, type = "sine", vol = 0.08) {
+    if (!soundOn) return;
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const now = audioCtx.currentTime;
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(freqStart, now);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
+
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + duration);
+}
+
+audioBtn.addEventListener("click", () => {
+    soundOn = !soundOn;
+    audioBtn.textContent = soundOn ? "🔊" : "🔇";
+});
+
+// --- РЕКОРДЫ ---
+let records = JSON.parse(localStorage.getItem("hop_records_v1")) || {
+    sector1: 0,
+    sector2: 0,
+    sector3: 0
+};
+
+function refreshRecordsUI() {
+    document.getElementById("best-sector1").textContent = records.sector1 + "%";
+    document.getElementById("best-sector2").textContent = records.sector2 + "%";
+    document.getElementById("best-sector3").textContent = records.sector3 + "%";
+}
+refreshRecordsUI();
+
+// --- НОВАЯ ФИЗИКА ПРЫЖКА ---
+const GROUND_Y = 305;
+const GRAVITY = 2350;
+const JUMP_VEL = -710;
+const AIR_HOP_VEL = -610;
+const SPRING_VEL = -940;
+const CUT_JUMP_FACTOR = 0.52;
+const COYOTE_MAX = 0.095;
+const BUFFER_MAX = 0.12;
+
+let currentRoute = "sector1";
+let speed = 320;
+let routeLength = 4600;
+let distance = 0;
+let state = "menu";
+let lastFrame = 0;
+let startTs = 0;
+let elapsedPaused = 0;
+let pauseStartTs = 0;
+let attemptsByRoute = { sector1: 0, sector2: 0, sector3: 0 };
+let jumpsCount = 0;
+let botColor = "#38f2af";
+
+let jumpHeld = false;
+let jumpBufferTimer = 0;
+let coyoteTimer = 0;
+
+const bot = {
+    x: 130,
+    y: GROUND_Y - 32,
+    w: 32,
+    h: 32,
+    vy: 0,
+    grounded: false,
+    airHopsLeft: 1,
+    rot: 0
+};
+
+let platforms = [];
+let spikes = [];
+let springs = [];
+let sparks = [];
+let stars = [];
+
+for (let i = 0; i < 45; i++) {
+    stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * (GROUND_Y - 20),
+        r: Math.random() * 1.8 + 0.6,
+        spd: Math.random() * 45 + 20
+    });
+}
+
+function buildRoute(routeId) {
+    platforms = [];
+    spikes = [];
+    springs = [];
+
+    if (routeId === "sector1") {
+        speed = 315;
+        routeLength = 4400;
+        platforms = [
+            { x: 750, y: 255, w: 130, h: 18, moveY: 0, baseY: 255, phase: 0 },
+            { x: 1180, y: 215, w: 140, h: 18, moveY: 0, baseY: 215, phase: 0 },
+            { x: 1750, y: 245, w: 160, h: 18, moveY: 0, baseY: 245, phase: 0 },
+            { x: 2450, y: 205, w: 130, h: 18, moveY: 0, baseY: 205, phase: 0 },
+            { x: 3150, y: 235, w: 150, h: 18, moveY: 0, baseY: 235, phase: 0 }
+        ];
+        spikes = [
+            { x: 520, y: GROUND_Y, w: 28, h: 28 },
+            { x: 1480, y: GROUND_Y, w: 28, h: 28 },
+            { x: 1512, y: GROUND_Y, w: 28, h: 28 },
+            { x: 2120, y: GROUND_Y, w: 28, h: 28 },
+            { x: 2820, y: GROUND_Y, w: 28, h: 28 },
+            { x: 2852, y: GROUND_Y, w: 28, h: 28 },
+            { x: 3650, y: GROUND_Y, w: 28, h: 28 },
+            { x: 4020, y: GROUND_Y, w: 28, h: 28 }
+        ];
+        springs = [
+            { x: 1235, y: 215, w: 30, h: 10 },
+            { x: 3205, y: 235, w: 30, h: 10 }
+        ];
+    } else if (routeId === "sector2") {
+        speed = 365;
+        routeLength = 5300;
+        platforms = [
+            { x: 680, y: 240, w: 120, h: 18, moveY: 36, baseY: 240, phase: 0 },
+            { x: 1050, y: 200, w: 120, h: 18, moveY: 0, baseY: 200, phase: 0 },
+            { x: 1560, y: 230, w: 130, h: 18, moveY: -40, baseY: 230, phase: 1.5 },
+            { x: 2150, y: 190, w: 110, h: 18, moveY: 0, baseY: 190, phase: 0 },
+            { x: 2680, y: 235, w: 140, h: 18, moveY: 35, baseY: 235, phase: 0.7 },
+            { x: 3320, y: 185, w: 125, h: 18, moveY: 0, baseY: 185, phase: 0 },
+            { x: 3980, y: 225, w: 135, h: 18, moveY: -35, baseY: 225, phase: 2.1 }
+        ];
+        spikes = [
+            { x: 480, y: GROUND_Y, w: 28, h: 28 },
+            { x: 920, y: GROUND_Y, w: 28, h: 28 },
+            { x: 952, y: GROUND_Y, w: 28, h: 28 },
+            { x: 1380, y: GROUND_Y, w: 28, h: 28 },
+            { x: 1860, y: GROUND_Y, w: 28, h: 28 },
+            { x: 1892, y: GROUND_Y, w: 28, h: 28 },
+            { x: 2420, y: GROUND_Y, w: 28, h: 28 },
+            { x: 3020, y: GROUND_Y, w: 28, h: 28 },
+            { x: 3052, y: GROUND_Y, w: 28, h: 28 },
+            { x: 3680, y: GROUND_Y, w: 28, h: 28 },
+            { x: 4450, y: GROUND_Y, w: 28, h: 28 },
+            { x: 4482, y: GROUND_Y, w: 28, h: 28 },
+            { x: 4880, y: GROUND_Y, w: 28, h: 28 }
+        ];
+        springs = [
+            { x: 725, y: 240, w: 30, h: 10 },
+            { x: 2190, y: 190, w: 30, h: 10 },
+            { x: 3368, y: 185, w: 30, h: 10 }
+        ];
+    } else {
+        speed = 420;
+        routeLength = 6200;
+        platforms = [
+            { x: 640, y: 235, w: 110, h: 18, moveY: 42, baseY: 235, phase: 0 },
+            { x: 1020, y: 185, w: 105, h: 18, moveY: -38, baseY: 185, phase: 1.2 },
+            { x: 1520, y: 225, w: 115, h: 18, moveY: 45, baseY: 225, phase: 2.4 },
+            { x: 2060, y: 175, w: 100, h: 18, moveY: 0, baseY: 175, phase: 0 },
+            { x: 2560, y: 220, w: 120, h: 18, moveY: -42, baseY: 220, phase: 0.9 },
+            { x: 3140, y: 180, w: 110, h: 18, moveY: 40, baseY: 180, phase: 1.8 },
+            { x: 3720, y: 215, w: 115, h: 18, moveY: -40, baseY: 215, phase: 0.4 },
+            { x: 4320, y: 170, w: 110, h: 18, moveY: 35, baseY: 170, phase: 2.7 },
+            { x: 4920, y: 220, w: 120, h: 18, moveY: -35, baseY: 220, phase: 1.1 }
+        ];
+        spikes = [
+            { x: 450, y: GROUND_Y, w: 28, h: 28 },
+            { x: 860, y: GROUND_Y, w: 28, h: 28 },
+            { x: 892, y: GROUND_Y, w: 28, h: 28 },
+            { x: 1290, y: GROUND_Y, w: 28, h: 28 },
+            { x: 1322, y: GROUND_Y, w: 28, h: 28 },
+            { x: 1810, y: GROUND_Y, w: 28, h: 28 },
+            { x: 2310, y: GROUND_Y, w: 28, h: 28 },
+            { x: 2342, y: GROUND_Y, w: 28, h: 28 },
+            { x: 2880, y: GROUND_Y, w: 28, h: 28 },
+            { x: 2912, y: GROUND_Y, w: 28, h: 28 },
+            { x: 3460, y: GROUND_Y, w: 28, h: 28 },
+            { x: 4040, y: GROUND_Y, w: 28, h: 28 },
+            { x: 4072, y: GROUND_Y, w: 28, h: 28 },
+            { x: 4640, y: GROUND_Y, w: 28, h: 28 },
+            { x: 5280, y: GROUND_Y, w: 28, h: 28 },
+            { x: 5312, y: GROUND_Y, w: 28, h: 28 },
+            { x: 5720, y: GROUND_Y, w: 28, h: 28 }
+        ];
+        springs = [
+            { x: 1058, y: 185, w: 30, h: 10 },
+            { x: 2595, y: 220, w: 30, h: 10 },
+            { x: 4360, y: 170, w: 30, h: 10 }
+        ];
+    }
+}
+
+function addSparks(x, y, color, count) {
+    for (let i = 0; i < count; i++) {
+        sparks.push({
+            x,
+            y,
+            vx: (Math.random() - 0.5) * 280,
+            vy: (Math.random() - 0.85) * 280,
+            size: Math.random() * 4 + 2,
+            color,
+            alpha: 1
+        });
+    }
+}
+
+function pressJump() {
+    if (state !== "playing") return;
+    jumpHeld = true;
+
+    if (bot.grounded || coyoteTimer > 0) {
+        executeGroundJump();
+    } else if (bot.airHopsLeft > 0) {
+        executeAirHop();
+    } else {
+        jumpBufferTimer = BUFFER_MAX;
+    }
+}
+
+function releaseJump() {
+    jumpHeld = false;
+    if (state === "playing" && bot.vy < -180) {
+        bot.vy *= CUT_JUMP_FACTOR;
+    }
+}
+
+function executeGroundJump() {
+    bot.vy = JUMP_VEL;
+    bot.grounded = false;
+    coyoteTimer = 0;
+    jumpBufferTimer = 0;
+    jumpsCount++;
+    beep(260, 560, 0.11, "triangle", 0.08);
+    addSparks(bot.x + bot.w / 2, bot.y + bot.h, botColor, 7);
+}
+
+function executeAirHop() {
+    bot.vy = AIR_HOP_VEL;
+    bot.airHopsLeft--;
+    jumpBufferTimer = 0;
+    jumpsCount++;
+    bot.rot += 180;
+    beep(420, 780, 0.12, "sine", 0.09);
+    addSparks(bot.x + bot.w / 2, bot.y + bot.h / 2, "#ffbe3b", 11);
+}
+  function startRoute(routeId) {
+    currentRoute = routeId;
+    attemptsByRoute[routeId]++;
+    buildRoute(routeId);
+
+    distance = 0;
+    jumpsCount = 0;
+    sparks = [];
+    jumpHeld = false;
+    jumpBufferTimer = 0;
+    coyoteTimer = 0;
+    elapsedPaused = 0;
+
+    bot.y = GROUND_Y - bot.h;
+    bot.vy = 0;
+    bot.grounded = true;
+    bot.airHopsLeft = 1;
+    bot.rot = 0;
+
+    progressBar.style.width = "0%";
+    progressLabel.textContent = "0%";
+
+    menuOverlay.style.display = "none";
+    pauseOverlay.style.display = "none";
+    endOverlay.style.display = "none";
+    pauseBtn.style.display = "inline-block";
+
+    state = "playing";
+    startTs = performance.now();
+    lastFrame = performance.now();
+    requestAnimationFrame(frame);
+}
+
+function pauseGame() {
+    if (state !== "playing") return;
+    state = "paused";
+    jumpHeld = false;
+    pauseStartTs = performance.now();
+    pauseOverlay.style.display = "block";
+}
+
+function resumeGame() {
+    if (state !== "paused") return;
+    elapsedPaused += performance.now() - pauseStartTs;
+    pauseOverlay.style.display = "none";
+    state = "playing";
+    lastFrame = performance.now();
+    requestAnimationFrame(frame);
+}
+
+function goMenu() {
+    state = "menu";
+    pauseBtn.style.display = "none";
+    pauseOverlay.style.display = "none";
+    endOverlay.style.display = "none";
+    menuOverlay.style.display = "block";
+    progressBar.style.width = "0%";
+    progressLabel.textContent = "0%";
+}
+
+function finishRun(cleared) {
+    state = "ended";
+    jumpHeld = false;
+    pauseBtn.style.display = "none";
+
+    const pct = cleared ? 100 : Math.min(99, Math.floor((distance / routeLength) * 100));
+    progressBar.style.width = pct + "%";
+    progressLabel.textContent = pct + "%";
+
+    if (pct > records[currentRoute]) {
+        records[currentRoute] = pct;
+        localStorage.setItem("hop_records_v1", JSON.stringify(records));
+        refreshRecordsUI();
+    }
+
+    const t = i18n[langs[langIdx]];
+    const endTitle = document.getElementById("endTitle");
+    const endSub = document.getElementById("endSub");
+
+    if (cleared) {
+        endTitle.textContent = t.winTitle;
+        endTitle.style.color = "#38f2af";
+        endSub.textContent = t.winSub;
+        beep(440, 880, 0.22, "triangle", 0.1);
+    } else {
+        endTitle.textContent = t.failTitle;
+        endTitle.style.color = "#ff5e7e";
+        endSub.textContent = t.failSub;
+        beep(180, 55, 0.25, "sawtooth", 0.1);
+    }
+
+    const totalSec = ((performance.now() - startTs - elapsedPaused) / 1000).toFixed(1);
+    document.getElementById("valProgress").textContent = pct + "%";
+    document.getElementById("valJumps").textContent = jumpsCount;
+    document.getElementById("valTime").textContent = totalSec + "s";
+    document.getElementById("valAttempts").textContent = "#" + attemptsByRoute[currentRoute];
+
+    endOverlay.style.display = "block";
+}
+
+function toggleSkinBox() {
+    skinBox.style.display = skinBox.style.display === "block" ? "none" : "block";
+}
+
+function pickColor(hex) {
+    botColor = hex;
+}
+
+function frame(now) {
+    if (state !== "playing") return;
+    const dt = Math.min((now - lastFrame) / 1000, 0.05);
+    lastFrame = now;
+    const elapsed = (now - startTs - elapsedPaused) / 1000;
+
+    ctx.fillStyle = "#090c18";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "#cbd5ff";
+    stars.forEach(s => {
+        s.x -= s.spd * dt;
+        if (s.x < 0) s.x = canvas.width;
+        ctx.globalAlpha = 0.35;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    ctx.fillStyle = "#11162a";
+    ctx.fillRect(0, GROUND_Y, canvas.width, canvas.height - GROUND_Y);
+    ctx.strokeStyle = "#7c8cff";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(0, GROUND_Y);
+    ctx.lineTo(canvas.width, GROUND_Y);
+    ctx.stroke();
+
+    if (coyoteTimer > 0) coyoteTimer -= dt;
+    if (jumpBufferTimer > 0) jumpBufferTimer -= dt;
+
+    const wasGrounded = bot.grounded;
+    bot.vy += GRAVITY * dt;
+    bot.y += bot.vy * dt;
+    bot.grounded = false;
+
+    if (bot.y + bot.h >= GROUND_Y) {
+        bot.y = GROUND_Y - bot.h;
+        bot.vy = 0;
+        bot.grounded = true;
+        bot.airHopsLeft = 1;
+        bot.rot = Math.round(bot.rot / 90) * 90;
+    }
+
+    platforms.forEach(p => {
+        p.x -= speed * dt;
+        const prevY = p.y;
+        if (p.moveY !== 0) {
+            p.y = p.baseY + Math.sin(elapsed * 2.5 + p.phase) * p.moveY;
+        }
+        const platDy = p.y - prevY;
+
+        if (p.x + p.w > -40 && p.x < canvas.width + 40) {
+            ctx.fillStyle = "#1c2544";
+            ctx.fillRect(p.x, p.y, p.w, p.h);
+            ctx.strokeStyle = "#38d6ff";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(p.x, p.y, p.w, p.h);
+        }
+
+        const prevBotBottom = (bot.y - bot.vy * dt) + bot.h;
+        if (
+            bot.vy >= 0 &&
+            bot.x + bot.w - 4 > p.x &&
+            bot.x + 4 < p.x + p.w &&
+            prevBotBottom <= p.y + 14 &&
+            bot.y + bot.h >= p.y
+        ) {
+            bot.y = p.y - bot.h + platDy;
+            bot.vy = 0;
+            bot.grounded = true;
+            bot.airHopsLeft = 1;
+            bot.rot = Math.round(bot.rot / 90) * 90;
+        }
+    });
+
+    if (wasGrounded && !bot.grounded && bot.vy >= 0) {
+        coyoteTimer = COYOTE_MAX;
+    }
+
+    if (bot.grounded && jumpBufferTimer > 0) {
+        executeGroundJump();
+    }
+
+    springs.forEach(sp => {
+        sp.x -= speed * dt;
+        const host = platforms.find(p => Math.abs((p.x + p.w / 2) - (sp.x + sp.w / 2)) < p.w / 2);
+        const sy = host ? host.y - sp.h : GROUND_Y - sp.h;
+
+        if (sp.x + sp.w > -40 && sp.x < canvas.width + 40) {
+            ctx.fillStyle = "#ffbe3b";
+            ctx.fillRect(sp.x, sy, sp.w, sp.h);
+        }
+
+        if (
+            bot.x + bot.w > sp.x &&
+            bot.x < sp.x + sp.w &&
+            bot.y + bot.h >= sy &&
+            bot.y <= sy + sp.h + 6
+        ) {
+            bot.y = sy - bot.h;
+            bot.vy = SPRING_VEL;
+            bot.grounded = false;
+            bot.airHopsLeft = 1;
+            bot.rot += 90;
+            beep(320, 920, 0.16, "sine", 0.1);
+            addSparks(sp.x + sp.w / 2, sy, "#ffbe3b", 12);
+        }
+    });
+
+    for (let i = 0; i < spikes.length; i++) {
+        const s = spikes[i];
+        s.x -= speed * dt;
+        if (s.x + s.w > -40 && s.x < canvas.width + 40) {
+            ctx.fillStyle = "#ff5e7e";
+            ctx.beginPath();
+            ctx.moveTo(s.x, s.y);
+            ctx.lineTo(s.x + s.w / 2, s.y - s.h);
+            ctx.lineTo(s.x + s.w, s.y);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        if (
+            bot.x + bot.w - 7 > s.x + 6 &&
+            bot.x + 7 < s.x + s.w - 6 &&
+            bot.y + bot.h - 5 > s.y - s.h + 8
+        ) {
+            addSparks(bot.x + bot.w / 2, bot.y + bot.h / 2, "#ff5e7e", 22);
+            finishRun(false);
+            return;
+        }
+    }
+
+    if (!bot.grounded) {
+        bot.rot += 340 * dt;
+    }
+
+    ctx.save();
+    ctx.translate(bot.x + bot.w / 2, bot.y + bot.h / 2);
+    ctx.rotate((bot.rot * Math.PI) / 180);
+    ctx.fillStyle = botColor;
+    ctx.fillRect(-bot.w / 2, -bot.h / 2, bot.w, bot.h);
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-bot.w / 2, -bot.h / 2, bot.w, bot.h);
+
+    ctx.fillStyle = bot.airHopsLeft > 0 ? "#090c18" : "rgba(9,12,24,0.35)";
+    ctx.fillRect(-5, -5, 10, 10);
+    ctx.restore();
+
+    for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i];
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.vy += 650 * dt;
+        sp.alpha -= dt * 2.2;
+        if (sp.alpha <= 0) {
+            sparks.splice(i, 1);
+            continue;
+        }
+        ctx.globalAlpha = Math.max(0, sp.alpha);
+        ctx.fillStyle = sp.color;
+        ctx.fillRect(sp.x, sp.y, sp.size, sp.size);
+    }
+    ctx.globalAlpha = 1;
+
+    const finishX = bot.x + (routeLength - distance);
+    if (finishX < canvas.width + 40) {
+        ctx.fillStyle = "#38f2af";
+        ctx.fillRect(finishX, 40, 8, GROUND_Y - 40);
+    }
+
+    distance += speed * dt;
+    const pct = Math.min(100, Math.floor((distance / routeLength) * 100));
+    progressBar.style.width = pct + "%";
+    progressLabel.textContent = pct + "%";
+
+    if (distance >= routeLength) {
+        finishRun(true);
+        return;
+    }
+
+    requestAnimationFrame(frame);
+}
+
+pauseBtn.addEventListener("click", () => {
+    if (state === "playing") pauseGame();
+    else if (state === "paused") resumeGame();
+});
+
+window.addEventListener("keydown", (e) => {
+    if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+        e.preventDefault();
+        if (!e.repeat) pressJump();
+    } else if (e.code === "Escape" || e.code === "KeyP") {
+        if (state === "playing") pauseGame();
+        else if (state === "paused") resumeGame();
+    } else if (e.code === "KeyR") {
+        if (state === "playing" || state === "paused" || state === "ended") {
+            startRoute(currentRoute);
+        }
+    }
+});
+
+window.addEventListener("keyup", (e) => {
+    if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+        releaseJump();
+    }
+});
+
+canvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    pressJump();
+});
+
+window.addEventListener("pointerup", () => {
+    releaseJump();
+});
+</script>
+</body>
+</html>
